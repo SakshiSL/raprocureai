@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raprocure — AI-Powered Procurement Infrastructure</title>
+<meta name="description" content="Raprocure is the AI-powered procurement operating system for modern industries. From vendor discovery to order execution — handled by intelligent agents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:black;
+    --deep: #050c14;
+    --surface: #0a1628;
+    --panel: #0d1f38;
+    --border: rgba(0,210,255,0.12);
+    --border-bright: rgba(0,210,255,0.35);
+    --cyan: #00d2ff;
+    --cyan-dim: rgba(0,210,255,0.6);
+    --teal: #00f5c4;
+    --teal-dim: rgba(0,245,196,0.5);
+    --blue: #0066ff;
+    --text: #e8f4ff;
+    --text-muted: #6b8aaa;
+    --text-dim: #3d5a7a;
+    --glow: 0 0 40px rgba(0,210,255,0.15);
+    --glow-strong: 0 0 80px rgba(0,210,255,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: black;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3,h4,h5 { font-family: 'Roboto', sans-serif; font-weight: 700; }
+
+  /* ===== NOISE OVERLAY ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* ===== GRID BACKGROUND ===== */
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(97, 155, 168, 0.835) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(27, 199, 238, 0.855) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* ===== NAVBAR ===== */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 0 60px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(2,4,8,0.85);
+    backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .nav-logo {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-logo-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 0 20px rgba(0,210,255,0.4);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+
+  .nav-cta {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn-ghost {
+    padding: 9px 22px;
+    border: 1px solid var(--border-bright);
+    background: transparent;
+    color: var(--cyan);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-ghost:hover {
+    background: rgba(0,210,255,0.08);
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0,210,255,0.15);
+  }
+
+  .btn-primary {
+    padding: 9px 22px;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    box-shadow: 0 0 30px rgba(0,210,255,0.25);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 50px rgba(0,210,255,0.4);
+  }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 120px 60px 80px;
+  }
+
+  .hero-glow-1 {
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    top: -200px;
+    left: -200px;
+    background: radial-gradient(circle, rgba(0,210,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-glow-2 {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    bottom: -100px;
+    right: -100px;
+    background: radial-gradient(circle, rgba(0,245,196,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Animated neural network canvas */
+  #neural-canvas {
+    position: absolute;
+    inset: 0;
+    opacity: 0.4;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: rgba(0,210,255,0.08);
+    border: 1px solid var(--border-bright);
+    border-radius: 100px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    margin-bottom: 32px;
+    animation: fadeInDown 0.8s ease both;
+  }
+
+  .hero-badge-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero-h1 {
+    font-size: clamp(52px, 7vw, 96px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -3px;
+    margin-bottom: 28px;
+    animation: fadeInUp 0.8s ease 0.1s both;
+  }
+
+  .hero-h1 .accent {
+    background: linear-gradient(90deg, var(--cyan), var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 20px;
+    color: var(--text-muted);
+    max-width: 620px;
+    margin: 0 auto 48px;
+    font-weight: 300;
+    line-height: 1.6;
+    animation: fadeInUp 0.8s ease 0.2s both;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 80px;
+    animation: fadeInUp 0.8s ease 0.3s both;
+  }
+
+  .btn-hero-primary {
+    padding: 16px 36px;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 0 50px rgba(0,210,255,0.3);
+    text-decoration: none;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-hero-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 80px rgba(0,210,255,0.5);
+  }
+
+  .btn-hero-ghost {
+    padding: 15px 36px;
+    border: 1px solid var(--border-bright);
+    background: rgba(0,210,255,0.05);
+    color: var(--text);
+    border-radius: 10px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+  }
+
+  .btn-hero-ghost:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0,210,255,0.1);
+    transform: translateY(-2px);
+  }
+
+  /* Floating UI cards */
+  .floating-cards {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    animation: fadeInUp 1s ease 0.5s both;
+  }
+
+  .float-card {
+    position: absolute;
+    background: rgba(13,31,56,0.85);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    padding: 14px 18px;
+    backdrop-filter: blur(20px);
+    font-size: 13px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(0,210,255,0.1);
+    white-space: nowrap;
+  }
+
+  .float-card-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--teal);
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .float-card-value {
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .float-card-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .fc1 { top: 22%; left: 6%; animation: float1 6s ease-in-out infinite; }
+  .fc2 { top: 18%; right: 6%; animation: float2 7s ease-in-out infinite; }
+  .fc3 { bottom: 20%; left: 8%; animation: float3 8s ease-in-out infinite; }
+  .fc4 { bottom: 26%; right: 6%; animation: float1 5s ease-in-out infinite reverse; }
+
+  @keyframes float1 { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-14px)} }
+  @keyframes float2 { 0%,100%{transform:translateY(-6px)} 50%{transform:translateY(10px)} }
+  @keyframes float3 { 0%,100%{transform:translateY(4px)} 50%{transform:translateY(-12px)} }
+
+  .status-dot { width:7px;height:7px;border-radius:50%;background:var(--teal);display:inline-block;box-shadow:0 0 8px var(--teal); }
+  .status-dot.yellow { background:#ffd60a;box-shadow:0 0 8px #ffd60a; }
+  .status-dot.green { background:#4ade80;box-shadow:0 0 8px #4ade80; }
+
+  /* ===== SECTION BASE ===== */
+  section { position: relative; overflow: hidden; }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .section-sub {
+    color: var(--text-muted);
+    font-size: 17px;
+    max-width: 560px;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 60px;
+  }
+
+  /* ===== METRICS ===== */
+  #metrics {
+    padding: 80px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .metric-card {
+    padding: 50px 40px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-card:last-child { border-right: none; }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  .metric-num {
+    font-family: 'Roboto', sans-serif;
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    background: linear-gradient(90deg, var(--cyan), var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .metric-label {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* ===== LOGOS ===== */
+  #logos {
+    padding: 70px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logos-label {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  .logos-track {
+    display: flex;
+    gap: 60px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .logo-placeholder {
+    height: 36px;
+    padding: 0 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    transition: all 0.25s;
+  }
+
+  .logo-placeholder:hover {
+    border-color: var(--border-bright);
+    color: var(--text-muted);
+  }
+
+  /* ===== AI AGENTS ===== */
+  #agents {
+    padding: 120px 0;
+    background: var(--deep);
+  }
+
+  .agents-header {
+    text-align: center;
+    margin-bottom: 80px;
+  }
+
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .agent-card {
+    padding: 40px 36px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .agent-card:hover {
+    background: var(--panel);
+    z-index: 2;
+  }
+
+  .agent-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,210,255,0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .agent-card:hover::after { opacity: 1; }
+
+  .agent-card:nth-child(3n) { border-right: none; }
+
+  .agent-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(0,210,255,0.08);
+    border: 1px solid var(--border-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 22px;
+    transition: all 0.3s;
+    position: relative;
+    z-index: 1;
+  }
+
+  .agent-card:hover .agent-icon-wrap {
+    background: rgba(0,210,255,0.16);
+    box-shadow: 0 0 30px rgba(0,210,255,0.2);
+    transform: scale(1.05);
+  }
+
+  .agent-name {
+    font-family: 'Roboto', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--text);
+    position: relative;
+    z-index: 1;
+    letter-spacing: -0.3px;
+  }
+
+  .agent-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+
+  .agent-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .agent-tag::before {
+    content: '';
+    width: 16px;
+    height: 1px;
+    background: var(--cyan);
+    display: inline-block;
+  }
+
+  /* ===== PILLARS ===== */
+  #pillars {
+    padding: 120px 0;
+  }
+
+  .pillars-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .pillars-left { padding-top: 10px; }
+
+  .pillars-right {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .pillar-item {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 36px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pillar-item:hover, .pillar-item.active {
+    border-color: var(--border-bright);
+    background: var(--panel);
+    box-shadow: var(--glow);
+  }
+
+  .pillar-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--cyan), var(--teal));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .pillar-item:hover::before, .pillar-item.active::before { opacity: 1; }
+
+  .pillar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .pillar-title {
+    font-family: 'Roboto', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .pillar-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .pillar-features {
+    list-style: none;
+    margin-top: 12px;
+  }
+
+  .pillar-features li {
+    font-size: 14px;
+    color: var(--text-muted);
+    padding: 5px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pillar-features li::before {
+    content: '';
+    width: 16px;
+    height: 1px;
+    background: var(--cyan);
+    flex-shrink: 0;
+  }
+
+  /* ===== HOW IT WORKS ===== */
+  #how {
+    padding: 120px 0;
+    background: var(--deep);
+  }
+
+  .how-header { text-align: center; margin-bottom: 80px; }
+
+  .flow-steps {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .flow-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 140px;
+    position: relative;
+  }
+
+  .flow-step-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 2;
+    transition: all 0.3s;
+    box-shadow: 0 0 0 4px rgba(0,210,255,0.05);
+  }
+
+  .flow-step:hover .flow-step-icon {
+    background: rgba(0,210,255,0.1);
+    box-shadow: 0 0 30px rgba(0,210,255,0.3), 0 0 0 4px rgba(0,210,255,0.1);
+    transform: scale(1.1);
+  }
+
+  .flow-step-num {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Roboto', sans-serif;
+  }
+
+  .flow-step-label {
+    font-family: 'Roboto', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .flow-arrow {
+    width: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--border-bright);
+    margin-top: -28px;
+    font-size: 20px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .flow-arrow::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), rgba(0,210,255,0.3));
+    display: block;
+  }
+
+  /* ===== INDUSTRIES ===== */
+  #industries {
+    padding: 120px 0;
+  }
+
+  .industries-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-top: 60px;
+  }
+
+  .industry-card {
+    padding: 32px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .industry-card:hover {
+    border-color: var(--border-bright);
+    background: var(--panel);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), var(--glow);
+  }
+
+  .industry-icon {
+    font-size: 32px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .industry-name {
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  /* ===== VALUE PROPS ===== */
+  #value {
+    padding: 120px 0;
+    background: var(--deep);
+  }
+
+  .value-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 60px;
+  }
+
+  .value-card {
+    padding: 50px 48px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+
+  .value-card:hover { background: var(--panel); }
+
+  .value-card:nth-child(even) { border-right: none; }
+
+  .value-num {
+    font-family: 'Roboto', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--cyan), var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -2px;
+    margin-bottom: 10px;
+  }
+
+  .value-title {
+    font-family: 'Roboto', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .value-desc { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+  /* ===== DASHBOARD ===== */
+  #dashboard {
+    padding: 120px 0;
+  }
+
+  .dashboard-header { text-align: center; margin-bottom: 70px; }
+
+  .dashboard-mockup {
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 80px rgba(0,210,255,0.08);
+    position: relative;
+  }
+
+  .db-header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .db-dots { display: flex; gap: 6px; }
+  .db-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .db-dot:nth-child(1) { background: #ff5f57; }
+  .db-dot:nth-child(2) { background: #ffbd2e; }
+  .db-dot:nth-child(3) { background: #28c840; }
+
+  .db-title-bar {
+    flex: 1;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .db-body {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    min-height: 480px;
+  }
+
+  .db-sidebar {
+    background: rgba(5,12,20,0.6);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+  }
+
+  .db-nav-item {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: default;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+    transition: all 0.2s;
+  }
+
+  .db-nav-item.active {
+    background: rgba(0,210,255,0.1);
+    color: var(--cyan);
+    border: 1px solid rgba(0,210,255,0.2);
+  }
+
+  .db-main { padding: 28px 32px; }
+
+  .db-stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .db-stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+
+  .db-stat-label { font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px; margin-bottom: 6px; }
+
+  .db-stat-val {
+    font-family: 'Roboto', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  .db-chart-area {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    height: 140px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .db-chart-label { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; font-weight: 500; }
+
+  .db-chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 80px;
+  }
+
+  .db-bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(0deg, var(--cyan), rgba(0,210,255,0.3));
+    transition: height 0.5s ease;
+  }
+
+  .db-table {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .db-table-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 12px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .db-table-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: background 0.2s;
+  }
+
+  .db-table-row:last-child { border-bottom: none; }
+  .db-table-row:hover { background: rgba(0,210,255,0.04); }
+
+  .db-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .db-score.high { background: rgba(0,245,196,0.1); color: var(--teal); }
+  .db-score.med { background: rgba(255,214,10,0.1); color: #ffd60a; }
+
+  /* ===== TESTIMONIALS ===== */
+  #testimonials {
+    padding: 120px 0;
+    background: var(--deep);
+  }
+
+  .testimonial-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .testimonial-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .testimonial-card:hover {
+    border-color: var(--border-bright);
+    background: var(--panel);
+    transform: translateY(-4px);
+    box-shadow: var(--glow);
+  }
+
+  .testimonial-quote {
+    font-size: 36px;
+    color: var(--cyan);
+    line-height: 1;
+    margin-bottom: 16px;
+    opacity: 0.4;
+    font-family: serif;
+  }
+
+  .testimonial-text {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .testimonial-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 700;
+    color: #000;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .testimonial-name {
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .testimonial-role { font-size: 13px; color: var(--text-dim); }
+
+  /* ===== CTA ===== */
+  #cta {
+    padding: 160px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #cta .grid-bg { opacity: 0.5; }
+
+  .cta-glow {
+    position: absolute;
+    width: 800px;
+    height: 800px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(0,210,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-title {
+    font-size: clamp(40px, 5vw, 72px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .cta-sub {
+    font-size: 18px;
+    color: var(--text-muted);
+    margin-bottom: 50px;
+    font-weight: 300;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    padding: 80px 0 40px;
+    border-top: 1px solid var(--border);
+    background: var(--black);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 60px;
+  }
+
+  .footer-brand .nav-logo { margin-bottom: 16px; }
+
+  .footer-desc {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    max-width: 260px;
+    margin-bottom: 24px;
+  }
+
+  .footer-email-form {
+    display: flex;
+    gap: 8px;
+  }
+
+  .footer-email-input {
+    flex: 1;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .footer-email-input:focus { border-color: var(--border-bright); }
+  .footer-email-input::placeholder { color: var(--text-dim); }
+
+  .footer-col-title {
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  .footer-links { list-style: none; }
+
+  .footer-links li { margin-bottom: 12px; }
+
+  .footer-links a {
+    font-size: 14px;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--cyan); }
+
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy { font-size: 13px; color: var(--text-dim); }
+
+  .footer-socials {
+    display: flex;
+    gap: 16px;
+  }
+
+  .social-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .social-icon:hover {
+    border-color: var(--border-bright);
+    color: var(--cyan);
+  }
+
+  /* ===== CHATBOT ===== */
+  .chatbot-btn {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 40px rgba(0,210,255,0.4);
+    z-index: 200;
+    transition: all 0.3s;
+  }
+
+  .chatbot-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 60px rgba(0,210,255,0.6);
+  }
+
+  .chatbot-widget {
+    position: fixed;
+    bottom: 100px;
+    right: 32px;
+    width: 340px;
+    background: var(--panel);
+    border: 1px solid var(--border-bright);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.7), var(--glow);
+    z-index: 200;
+    display: none;
+    animation: slideUp 0.3s ease;
+  }
+
+  .chatbot-widget.open { display: block; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .chat-header {
+    background: linear-gradient(135deg, rgba(0,210,255,0.15), rgba(0,245,196,0.08));
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chat-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .chat-name { font-family: 'Roboto', sans-serif; font-size: 15px; font-weight: 700; }
+  .chat-status { font-size: 11px; color: var(--teal); }
+
+  .chat-messages {
+    padding: 20px;
+    min-height: 160px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  .chat-msg {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px 12px 12px 4px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    max-width: 85%;
+  }
+
+  .chat-input-row {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+  }
+
+  .chat-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .chat-input::placeholder { color: var(--text-dim); }
+
+  .chat-send {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ===== TICKER ===== */
+  .live-ticker {
+    background: rgba(0,210,255,0.05);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    overflow: hidden;
+  }
+
+  .ticker-track {
+    display: flex;
+    gap: 80px;
+    animation: tickerScroll 30s linear infinite;
+    white-space: nowrap;
+  }
+
+  @keyframes tickerScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .ticker-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 6px var(--teal);
+    flex-shrink: 0;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .container { padding: 0 24px; }
+    .hero-h1 { font-size: 42px; letter-spacing: -2px; }
+    .hero-sub { font-size: 16px; }
+    .floating-cards { display: none; }
+    .metrics-grid { grid-template-columns: 1fr; }
+    .metric-card { border-right: none; border-bottom: 1px solid var(--border); }
+    .agents-grid { grid-template-columns: 1fr; }
+    .agent-card { border-right: none; }
+    .pillars-layout { grid-template-columns: 1fr; gap: 40px; }
+    .industries-grid { grid-template-columns: repeat(2, 1fr); }
+    .value-grid { grid-template-columns: 1fr; }
+    .testimonial-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+    .flow-steps { gap: 0; }
+    .flow-arrow { display: none; }
+    .db-body { grid-template-columns: 1fr; }
+    .db-sidebar { display: none; }
+    .db-stat-row { grid-template-columns: repeat(2, 1fr); }
+    #hero { padding: 100px 24px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="nav-logo">
+    <img src="raProcure-Logo.png">
+    </a>
+  <ul class="nav-links">
+    <li><a href="#agents">AI Agents</a></li>
+    <li><a href="#pillars">Platform</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#industries">Industries</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#cta" class="btn-ghost">Talk to Sales</a>
+    <a href="#cta" class="btn-primary">Book Demo →</a>
+  </div>
+</nav>
+
+<!-- LIVE TICKER -->
+<div class="live-ticker" style="margin-top: 72px;">
+  <div class="ticker-track">
+    <span class="ticker-item"><span class="ticker-dot"></span> Vendor match: Tata Steel Ltd — ₹4.2L — 98.3% score</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Auto RFQ sent: 14 vendors for MS Plates — 2 sec ago</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Price alert: HDPE pipes 12% overpriced vs market avg</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Repeat order executed: Mild Steel Bars — ₹18.6L</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Demand forecast: Copper wire demand +22% in Q3</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Vendor match: Tata Steel Ltd — ₹4.2L — 98.3% score</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Auto RFQ sent: 14 vendors for MS Plates — 2 sec ago</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Price alert: HDPE pipes 12% overpriced vs market avg</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Repeat order executed: Mild Steel Bars — ₹18.6L</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Demand forecast: Copper wire demand +22% in Q3</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-glow-1"></div>
+  <div class="hero-glow-2"></div>
+  <canvas id="neural-canvas"></canvas>
+
+  <!-- Floating Cards -->
+  <div class="floating-cards">
+    <div class="float-card fc1">
+      <div class="float-card-icon"><span class="status-dot green"></span> VENDOR MATCH FOUND</div>
+      <div class="float-card-value">Tata Steel Ltd</div>
+      <div class="float-card-sub">Score: 98.3% · ₹4.2L · 7-day delivery</div>
+    </div>
+    <div class="float-card fc2">
+      <div class="float-card-icon"><span class="status-dot yellow"></span> PRICE OPTIMIZATION</div>
+      <div class="float-card-value">Saved ₹2.4L</div>
+      <div class="float-card-sub">AI negotiated 14% below market rate</div>
+    </div>
+    <div class="float-card fc3">
+      <div class="float-card-icon"><span class="status-dot green"></span> ORDER AUTO-PLACED</div>
+      <div class="float-card-value">PO #RP-2847</div>
+      <div class="float-card-sub">MS Plates 10mm · 45MT · Confirmed</div>
+    </div>
+    <div class="float-card fc4">
+      <div class="float-card-icon"><span class="status-dot green"></span> DEMAND PREDICTED</div>
+      <div class="float-card-value">+28% next quarter</div>
+      <div class="float-card-sub">Copper wire · Pre-order recommended</div>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      AI-POWERED PROCUREMENT INFRASTRUCTURE
+    </div>
+    <h1 class="hero-h1">
+      Procurement.<br>
+      <span class="accent">Reimagined by AI.</span>
+    </h1>
+    <p class="hero-sub">
+      From vendor discovery to order execution — Raprocure's AI agents handle it all. The operating system for modern industrial procurement.
+    </p>
+    <div class="hero-buttons">
+      <a href="#cta" class="btn-hero-primary">Book a Demo</a>
+      <a href="#agents" class="btn-hero-ghost">Explore Platform →</a>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section id="metrics" style="background-color: #e8f4ff;">
+  <div class="container">
+    <div class="metrics-grid">
+      <div class="metric-card reveal">
+        <div class="metric-num">15,000+</div>
+        <div class="metric-label">Verified Vendors Across India</div>
+      </div>
+      <div class="metric-card reveal">
+        <div class="metric-num">5,000+</div>
+        <div class="metric-label">Inquiries Processed by AI</div>
+      </div>
+      <div class="metric-card reveal">
+        <div class="metric-num">₹4Cr+</div>
+        <div class="metric-label">Procurement Value Enabled</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENT LOGOS -->
+<section id="logos">
+  <div class="container">
+    <p class="logos-label">Trusted by procurement teams across industries</p>
+    <div class="logos-track">
+      <div class="logo-placeholder">TATA GROUP</div>
+      <div class="logo-placeholder">L&T EPC</div>
+      <div class="logo-placeholder">JSW STEEL</div>
+      <div class="logo-placeholder">GODREJ</div>
+      <div class="logo-placeholder">ADANI</div>
+      <div class="logo-placeholder">SAIL</div>
+      <div class="logo-placeholder">VEDANTA</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IS RAPROCURE -->
+<section style="padding: 100px 0; border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div style="max-width: 720px; margin: 0 auto; text-align: center;">
+      <div class="section-label reveal">What We Do</div>
+      <h2 class="section-title reveal" style="text-align:center; margin-bottom:24px;">
+        Not a marketplace.<br>An intelligence layer.
+      </h2>
+      <p class="section-sub reveal" style="max-width: 600px; margin: 0 auto; text-align: center;">
+        Raprocure is an AI-powered procurement ecosystem combining marketplace access, end-to-end automation, and intelligent decision-making — purpose-built for complex industrial buying.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- AI AGENTS -->
+<section id="agents">
+  <div class="container">
+    <div class="agents-header">
+      <div class="section-label reveal">Core Differentiator</div>
+      <h2 class="section-title reveal" style="text-align:center;">
+        Nine AI agents.<br>
+        <span style="background: linear-gradient(90deg, var(--cyan), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">One unified system.</span>
+      </h2>
+      <p class="section-sub reveal" style="text-align: center; margin: 0 auto;">Each agent is purpose-trained to handle a specific layer of your procurement — working together as a single autonomous operating system.</p>
+    </div>
+    <div class="agents-grid reveal">
+      <div class="agent-card">
+        <div class="agent-icon-wrap">🔍</div>
+        <div class="agent-name">Vendor Discovery Agent</div>
+        <div class="agent-desc">Finds best-fit suppliers using historical data, pricing patterns, and requirement matching across 15,000+ verified vendors.</div>
+        <div class="agent-tag">ACTIVE · Matching in real-time</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon-wrap">📊</div>
+        <div class="agent-name">Price Intelligence Agent</div>
+        <div class="agent-desc">Compares real-time prices, predicts optimal buying windows, and flags overpricing before you commit to a purchase.</div>
+        <div class="agent-tag">ACTIVE · Monitoring 1,200+ SKUs</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon-wrap">📨</div>
+        <div class="agent-name">Auto Inquiry Agent</div>
+        <div class="agent-desc">Automatically sends RFQs to the best vendors based on live demand patterns, inventory thresholds, and sourcing rules.</div>
+        <div class="agent-tag">ACTIVE · 14 RFQs sent today</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon-wrap">🤝</div>
+        <div class="agent-name">Smart Negotiation Assistant</div>
+        <div class="agent-desc">Suggests negotiation strategies based on past deals, vendor behavior history, and current market leverage.</div>
+        <div class="agent-tag">ACTIVE · 3 active negotiations</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon-wrap">⚡</div>
+        <div class="agent-name">Order Execution Agent</div>
+        <div class="agent-desc">Auto-places orders based on approvals, predefined thresholds, and your custom procurement logic — zero manual work.</div>
+        <div class="agent-tag">ACTIVE · 2 POs placed today</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon-wrap">🔄</div>
+        <div class="agent-name">Repeat Order Automation</div>
+        <div class="agent-desc">Detects recurring purchase cycles and executes them automatically without any manual intervention or reminders.</div>
+        <div class="agent-tag">ACTIVE · ₹18.6L auto-executed</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon-wrap">⭐</div>
+        <div class="agent-name">Vendor Scoring Agent</div>
+        <div class="agent-desc">Ranks vendors based on reliability, pricing consistency, delivery timelines, and quality scores — updated continuously.</div>
+        <div class="agent-tag">ACTIVE · 4,200 vendors ranked</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon-wrap">📈</div>
+        <div class="agent-name">Trend & Demand Prediction</div>
+        <div class="agent-desc">Uses historical procurement data to forecast upcoming needs and suggest proactive sourcing actions before demand spikes.</div>
+        <div class="agent-tag">ACTIVE · Q3 forecast ready</div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon-wrap">🏭</div>
+        <div class="agent-name">Inventory Intelligence Agent</div>
+        <div class="agent-desc">Tracks consumption patterns across plants and prevents costly stockouts or overstock situations with intelligent alerts.</div>
+        <div class="agent-tag">ACTIVE · 8 alerts suppressed</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section id="pillars">
+  <div class="container">
+    <div class="pillars-layout">
+      <div class="pillars-left">
+        <div class="section-label reveal">Platform</div>
+        <h2 class="section-title reveal">Three pillars.<br>One platform.</h2>
+        <p class="section-sub reveal">Every capability you need — from sourcing to settlement — in a single AI-native environment built for enterprise scale.</p>
+        <div style="margin-top: 40px;" class="reveal">
+          <div style="padding: 20px 0; border-top: 1px solid var(--border);">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--cyan); margin-bottom: 6px;">ENTERPRISE READY</div>
+            <div style="font-size: 14px; color: var(--text-muted);">SOC 2 compliant · Role-based access · Multi-plant support · ERP integrations</div>
+          </div>
+        </div>
+      </div>
+      <div class="pillars-right reveal">
+        <div class="pillar-item active">
+          <div class="pillar-header">
+            <div class="pillar-title">🏪 Marketplace</div>
+            <div class="pillar-num">01</div>
+          </div>
+          <ul class="pillar-features">
+            <li>Access to 15,000+ verified vendors</li>
+            <li>Category-based sourcing by material type</li>
+            <li>Integrated RFQ management system</li>
+            <li>Vendor credentialing and compliance checks</li>
+          </ul>
+        </div>
+        <div class="pillar-item">
+          <div class="pillar-header">
+            <div class="pillar-title">⚙️ Procurement Automation</div>
+            <div class="pillar-num">02</div>
+          </div>
+          <ul class="pillar-features">
+            <li>End-to-end inquiry-to-order lifecycle</li>
+            <li>Custom approval workflows and thresholds</li>
+            <li>Centralized multi-plant dashboard</li>
+            <li>Real-time status tracking and audit trail</li>
+          </ul>
+        </div>
+        <div class="pillar-item">
+          <div class="pillar-header">
+            <div class="pillar-title">🧠 AI Intelligence Layer</div>
+            <div class="pillar-num">03</div>
+          </div>
+          <ul class="pillar-features">
+            <li>Predictive demand and market insights</li>
+            <li>Cost optimization recommendations</li>
+            <li>Automated decision-making engine</li>
+            <li>Risk and anomaly detection</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="how-header">
+      <div class="section-label reveal">Process</div>
+      <h2 class="section-title reveal" style="text-align:center;">From requirement to delivery —<br>fully autonomous.</h2>
+    </div>
+    <div class="flow-steps reveal">
+      <div class="flow-step">
+        <div class="flow-step-icon">
+          📋
+          <div class="flow-step-num">1</div>
+        </div>
+        <div class="flow-step-label">Raise<br>Requirement</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-step-icon">
+          🔍
+          <div class="flow-step-num">2</div>
+        </div>
+        <div class="flow-step-label">AI Identifies<br>Vendors</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-step-icon">
+          📨
+          <div class="flow-step-num">3</div>
+        </div>
+        <div class="flow-step-label">RFQs<br>Auto-Sent</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-step-icon">
+          ⚖️
+          <div class="flow-step-num">4</div>
+        </div>
+        <div class="flow-step-label">Prices<br>Compared</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-step-icon">
+          ✅
+          <div class="flow-step-num">5</div>
+        </div>
+        <div class="flow-step-label">Best Vendor<br>Recommended</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-step-icon">
+          📦
+          <div class="flow-step-num">6</div>
+        </div>
+        <div class="flow-step-label">Order<br>Auto-Placed</div>
+      </div>
+      <!-- <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-step-icon">
+          🚚
+          <div class="flow-step-num">7</div>
+        </div>
+        <div class="flow-step-label">Delivery<br>Tracked</div>
+      </div> -->
+    </div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section id="industries">
+  <div class="container">
+    <div class="section-label reveal">Industries</div>
+    <h2 class="section-title reveal">Built for heavy industry.</h2>
+    <p class="section-sub reveal">Raprocure is purpose-built for the complexity of industrial procurement — not general trade.</p>
+    <div class="industries-grid">
+      <div class="industry-card reveal">
+        <span class="industry-icon">🏗️</span>
+        <div class="industry-name">Steel & Metals</div>
+      </div>
+      <div class="industry-card reveal">
+        <span class="industry-icon">🏭</span>
+        <div class="industry-name">Manufacturing</div>
+      </div>
+      <div class="industry-card reveal">
+        <span class="industry-icon">⚙️</span>
+        <div class="industry-name">Foundries</div>
+      </div>
+      <div class="industry-card reveal">
+        <span class="industry-icon">🏢</span>
+        <div class="industry-name">Infrastructure</div>
+      </div>
+      <div class="industry-card reveal">
+        <span class="industry-icon">🔩</span>
+        <div class="industry-name">EPC Companies</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUE PROPS -->
+<section id="value">
+  <div class="container">
+    <div class="section-label reveal">Why Raprocure</div>
+    <h2 class="section-title reveal">Outcomes, not features.</h2>
+    <div class="value-grid reveal">
+      <div class="value-card">
+        <div class="value-num">30%</div>
+        <div class="value-title">Reduction in Procurement Cost</div>
+        <div class="value-desc">AI price intelligence and automated negotiation consistently drives costs below market benchmarks.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">10×</div>
+        <div class="value-title">Faster Sourcing Cycles</div>
+        <div class="value-desc">What takes days manually happens in seconds. AI agents work around the clock, without weekends or delays.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">100%</div>
+        <div class="value-title">Data-Driven Decisions</div>
+        <div class="value-desc">Every vendor selection, price approval, and order is backed by real data — not gut feel or relationships.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-num">0</div>
+        <div class="value-title">Manual Dependency</div>
+        <div class="value-desc">From RFQ to PO, the entire workflow is automated. Your team focuses on strategy, not spreadsheets.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD MOCKUP -->
+<section id="dashboard">
+  <div class="container">
+    <div class="dashboard-header">
+      <div class="section-label reveal">Platform Preview</div>
+      <h2 class="section-title reveal" style="text-align:center;">Command your entire supply chain<br>from one dashboard.</h2>
+    </div>
+    <div class="dashboard-mockup reveal">
+      <div class="db-header">
+        <div class="db-dots">
+          <div class="db-dot"></div>
+          <div class="db-dot"></div>
+          <div class="db-dot"></div>
+        </div>
+        <div class="db-title-bar">raprocure.ai — Procurement Command Center</div>
+      </div>
+      <div class="db-body">
+        <div class="db-sidebar">
+          <div class="db-nav-item active">📊 Dashboard</div>
+          <div class="db-nav-item">📨 Inquiries</div>
+          <div class="db-nav-item">🏪 Vendors</div>
+          <div class="db-nav-item">📦 Orders</div>
+          <div class="db-nav-item">🧠 AI Insights</div>
+          <div class="db-nav-item">📈 Analytics</div>
+          <div class="db-nav-item">⚙️ Automation</div>
+        </div>
+        <div class="db-main">
+          <div class="db-stat-row">
+            <div class="db-stat">
+              <div class="db-stat-label">ACTIVE INQUIRIES</div>
+              <div class="db-stat-val">24</div>
+            </div>
+            <div class="db-stat">
+              <div class="db-stat-label">VENDORS MATCHED</div>
+              <div class="db-stat-val">147</div>
+            </div>
+            <div class="db-stat">
+              <div class="db-stat-label">SAVINGS THIS MO.</div>
+              <div class="db-stat-val">₹14.2L</div>
+            </div>
+            <div class="db-stat">
+              <div class="db-stat-label">PENDING APPROVALS</div>
+              <div class="db-stat-val">3</div>
+            </div>
+          </div>
+          <div class="db-chart-area">
+            <div class="db-chart-label">Procurement Volume — Last 12 Months</div>
+            <div class="db-chart-bars" id="chart-bars"></div>
+          </div>
+          <div class="db-table">
+            <div class="db-table-header">
+              <span>VENDOR</span>
+              <span>CATEGORY</span>
+              <span>QUOTE</span>
+              <span>AI SCORE</span>
+            </div>
+            <div class="db-table-row">
+              <span>Tata Steel Ltd</span>
+              <span>MS Plates</span>
+              <span>₹4.2L</span>
+              <span><span class="db-score high">98.3</span></span>
+            </div>
+            <div class="db-table-row">
+              <span>JSW Coated</span>
+              <span>HR Coils</span>
+              <span>₹7.8L</span>
+              <span><span class="db-score high">94.1</span></span>
+            </div>
+            <div class="db-table-row">
+              <span>Shyam Metalics</span>
+              <span>TMT Bars</span>
+              <span>₹2.9L</span>
+              <span><span class="db-score med">81.7</span></span>
+            </div>
+            <div class="db-table-row">
+              <span>Kamdhenu Steel</span>
+              <span>Angles</span>
+              <span>₹1.4L</span>
+              <span><span class="db-score high">91.2</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container">
+    <div class="section-label reveal">What Leaders Say</div>
+    <h2 class="section-title reveal">The market has spoken.</h2>
+    <div class="testimonial-grid">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-quote">"</div>
+        <div class="testimonial-text">Raprocure cut our sourcing cycle from 4 days to under 6 hours. The AI vendor matching alone saved us ₹1.2Cr in the first quarter.</div>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">RK</div>
+          <div>
+            <div class="testimonial-name">Rajesh Kumar</div>
+            <div class="testimonial-role">VP Procurement, Large Steel EPC</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="testimonial-quote">"</div>
+        <div class="testimonial-text">We manage procurement across 7 plants. Raprocure gave us a single command center with AI agents working 24/7. Game-changing.</div>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">AS</div>
+          <div>
+            <div class="testimonial-name">Amit Sharma</div>
+            <div class="testimonial-role">Head of Supply Chain, Mid-size Foundry</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="testimonial-quote">"</div>
+        <div class="testimonial-text">The price intelligence agent is extraordinary. It flagged a 17% overcharge on our last HDPE tender that we would have completely missed.</div>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">PD</div>
+          <div>
+            <div class="testimonial-name">Priya Deshmukh</div>
+            <div class="testimonial-role">CFO, Infrastructure Developer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="grid-bg"></div>
+  <div class="cta-glow"></div>
+  <div class="container">
+    <div class="section-label" style="text-align:center;" class="reveal">Get Started</div>
+    <h2 class="cta-title reveal">
+      Let AI handle<br>
+      <span style="background: linear-gradient(90deg, var(--cyan), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">your procurement.</span>
+    </h2>
+    <p class="cta-sub reveal">Enterprise implementation in under 2 weeks. No disruption. Immediate ROI.</p>
+    <div class="cta-buttons reveal">
+      <a href="mailto:hello@raprocure.ai" class="btn-hero-primary">Book a Demo</a>
+      <a href="mailto:sales@raprocure.ai" class="btn-hero-ghost">Talk to Sales →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">
+          <img src="data:image/jpeg;base64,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" alt="Raprocure" style="height:38px;width:auto;object-fit:contain;">
+        </a>
+        <p class="footer-desc">AI-powered procurement infrastructure for modern industries. Making complex industrial buying intelligent, fast, and autonomous.</p>
+        <div class="footer-email-form">
+          <input type="email" class="footer-email-input" placeholder="your@company.com">
+          <button class="btn-primary" style="white-space:nowrap;">Subscribe</button>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <ul class="footer-links">
+          <li><a href="#">Marketplace</a></li>
+          <li><a href="#">Automation</a></li>
+          <li><a href="#">Analytics</a></li>
+          <li><a href="#">Integrations</a></li>
+          <li><a href="#">Pricing</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">AI Capabilities</div>
+        <ul class="footer-links">
+          <li><a href="#">Vendor Discovery</a></li>
+          <li><a href="#">Price Intelligence</a></li>
+          <li><a href="#">Order Automation</a></li>
+          <li><a href="#">Demand Prediction</a></li>
+          <li><a href="#">Inventory AI</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="#">About</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Contact</div>
+        <ul class="footer-links">
+          <li><a href="mailto:hello@raprocure.ai">hello@raprocure.ai</a></li>
+          <li><a href="mailto:sales@raprocure.ai">sales@raprocure.ai</a></li>
+          <li><a href="#">Schedule a Call</a></li>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">Support</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 Raprocure Technologies Pvt. Ltd. · All rights reserved.</div>
+      <div class="footer-socials">
+        <a href="#" class="social-icon">in</a>
+        <a href="#" class="social-icon">𝕏</a>
+        <a href="#" class="social-icon">▶</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- CHATBOT -->
+<button class="chatbot-btn" onclick="toggleChat()">🤖</button>
+<div class="chatbot-widget" id="chatbot">
+  <div class="chat-header">
+    <div class="chat-avatar">⬡</div>
+    <div>
+      <div class="chat-name">Raprocure AI</div>
+      <div class="chat-status">● Online · Instant reply</div>
+    </div>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="chat-msg">Hello! I'm Raprocure's AI assistant. How can I help you explore our procurement platform?</div>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" class="chat-input" id="chat-input" placeholder="Ask about our AI agents..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()">→</button>
+  </div>
+</div>
+
+<script>
+  // Neural canvas animation
+  const canvas = document.getElementById('neural-canvas');
+  const ctx = canvas.getContext('2d');
+  let nodes = [];
+  let animFrame;
+
+  function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+
+  function initNodes() {
+    nodes = [];
+    const count = Math.floor((canvas.width * canvas.height) / 18000);
+    for (let i = 0; i < count; i++) {
+      nodes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 2 + 1
+      });
+    }
+  }
+
+  function drawNeural() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const maxDist = 160;
+
+    nodes.forEach(n => {
+      n.x += n.vx;
+      n.y += n.vy;
+      if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+      if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+    });
+
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < maxDist) {
+          const opacity = (1 - dist / maxDist) * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.strokeStyle = `rgba(0,210,255,${opacity})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    nodes.forEach(n => {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,210,255,0.7)';
+      ctx.fill();
+    });
+
+    animFrame = requestAnimationFrame(drawNeural);
+  }
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    initNodes();
+  });
+
+  resizeCanvas();
+  initNodes();
+  drawNeural();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Chart bars
+  const heights = [35, 55, 45, 70, 60, 80, 65, 90, 75, 95, 85, 100];
+  const chartEl = document.getElementById('chart-bars');
+  heights.forEach(h => {
+    const bar = document.createElement('div');
+    bar.className = 'db-bar';
+    bar.style.height = h + '%';
+    bar.style.opacity = 0.3 + (h / 100) * 0.7;
+    chartEl.appendChild(bar);
+  });
+
+  // Pillar interactions
+  document.querySelectorAll('.pillar-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.pillar-item').forEach(p => p.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // Chatbot
+  function toggleChat() {
+    const w = document.getElementById('chatbot');
+    w.classList.toggle('open');
+  }
+
+  const chatResponses = [
+    "Raprocure's AI agents work 24/7 to handle vendor discovery, price comparison, RFQ sending, and order execution automatically.",
+    "Our Price Intelligence Agent monitors 1,200+ SKUs in real-time and flags overpricing before you commit to any purchase.",
+    "Implementation typically takes under 2 weeks. We handle integration with your existing ERP and approval workflows.",
+    "Raprocure serves steel, metals, manufacturing, foundries, infrastructure, and EPC companies across India.",
+    "You can book a personalized demo at hello@raprocure.ai — our team typically responds within 2 hours."
+  ];
+  let chatIdx = 0;
+
+  function sendChat() {
+    const input = document.getElementById('chat-input');
+    const messages = document.getElementById('chat-messages');
+    if (!input.value.trim()) return;
+
+    const userMsg = document.createElement('div');
+    userMsg.style.cssText = 'background:rgba(0,210,255,0.1);border:1px solid rgba(0,210,255,0.2);border-radius:12px 12px 4px 12px;padding:12px 16px;font-size:14px;color:#e8f4ff;margin-bottom:12px;max-width:85%;margin-left:auto;text-align:right;';
+    userMsg.textContent = input.value;
+    messages.appendChild(userMsg);
+    input.value = '';
+
+    setTimeout(() => {
+      const aiMsg = document.createElement('div');
+      aiMsg.className = 'chat-msg';
+      aiMsg.textContent = chatResponses[chatIdx % chatResponses.length];
+      chatIdx++;
+      messages.appendChild(aiMsg);
+      messages.scrollTop = messages.scrollHeight;
+    }, 800);
+
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    if (window.scrollY > 80) {
+      nav.style.background = 'rgba(2,4,8,0.97)';
+    } else {
+      nav.style.background = 'rgba(2,4,8,0.85)';
+    }
+  });
+</script>
+
+</body>
+</html>
